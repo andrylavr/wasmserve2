@@ -1,1 +1,1 @@
-module wasmserve2
+module github.com/andrylavr/wasmserve2
