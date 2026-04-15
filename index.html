@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<script src="wasm_exec.js"></script>
+<script>
+	document.addEventListener('DOMContentLoaded', async () => {
+		const resp = await fetch({{.MainWasm}});
+		if (!resp.ok) {
+			const pre = document.createElement('pre');
+			pre.innerText = await resp.text();
+			document.body.appendChild(pre);
+		} else {
+			const go = new Go();
+			const result = await WebAssembly.instantiateStreaming(resp, go.importObject);
+			go.argv = {{.Argv}};
+			go.env = {{.Env}};
+			go.run(result.instance);
+		}
+		const reload = await fetch('_wait');
+		// The server sends a response for '_wait' when a request is sent to '_notify'.
+		if (reload.ok) {
+			location.reload();
+		}
+	});
+</script>
